@@ -1,10 +1,5 @@
 function e --description 'opens a fuzzy file selector to open your editor if available'
-    set fuzzer ''
-    if type --query zf
-        set fuzzer zf
-    else if type --query fzf
-        set fuzzer fzf
-    end
+    set fuzzer fzf --style full --tiebreak=pathname,end -m --preview 'fzf-preview.sh {}'
 
     # If a fuzzer isn't available we don't try it and just run the editor.
     if not test -n "$fuzzer"
@@ -12,18 +7,12 @@ function e --description 'opens a fuzzy file selector to open your editor if ava
         return
     end
 
-    # We use `fd` if available.
-    set find find . -type f
-    if type --query fd
-        set find fd --type f
-    end
-
     if count $argv >/dev/null
         # If a directory is provided, we move there first.
         # Otherwise: open the provided file in the editor.
         if test -d $argv
             cd $argv
-            set file ($find | $fuzzer)
+            set file ($fuzzer)
             if test -z $file
                 return 1
             end
@@ -34,7 +23,7 @@ function e --description 'opens a fuzzy file selector to open your editor if ava
         end
     else
         # If nothing is provided, open a picker for files in the current directory.
-        set file ($find | $fuzzer)
+        set file ($fuzzer)
         if test -z $file
             return 1
         end
